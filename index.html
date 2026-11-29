@@ -168,18 +168,7 @@
     height: 100%;
     object-fit: cover;
     display: block;
-  }
-
-  .portrait-placeholder {
-    padding: 20px;
-    color: #b86582;
-    font-size: 0.88rem;
-    line-height: 1.5;
-  }
-  .portrait-placeholder span {
-    font-size: 2.6rem;
-    display: block;
-    margin-bottom: 8px;
+    transition: opacity 0.25s ease;
   }
 
   .status-sticker {
@@ -193,6 +182,7 @@
     padding: 4px 10px;
     border-radius: 99px;
     border: 1.5px solid #ffb3cc;
+    z-index: 2;
   }
 
   .info-area {
@@ -401,7 +391,7 @@
   <section class="profile-card">
     <div class="portrait-box">
       <span class="status-sticker" id="statusSticker">😇 순수 강아지 모드</span>
-<img src="https://i.postimg.cc/zB1ydqwX/doyun.jpg" alt="서도윤 프로필">
+      <img id="portraitImg" src="https://i.postimg.cc/zB1ydqwX/doyun.jpg" alt="서도윤 프로필">
     </div>
 
     <div class="info-area">
@@ -506,12 +496,21 @@
     heartsContainer.appendChild(el);
   }
 
+  // 모드별 프로필 이미지 경로
+  const NORMAL_IMG = 'https://i.postimg.cc/zB1ydqwX/doyun.jpg';
+  const SECRET_IMG = 'https://i.postimg.cc/02drQgqF/doyun2.png';
+
+  // 미리 불러오기 (전환 시 깜빡임 방지)
+  const preloadSecretImg = new Image();
+  preloadSecretImg.src = SECRET_IMG;
+
   // 겉연기 <-> 속마음 전환 로직
   let isSecret = false;
   function toggleMode() {
     isSecret = !isSecret;
     document.body.classList.toggle('secret-mode', isSecret);
 
+    const portraitImg = document.getElementById('portraitImg');
     const modeIcon = document.getElementById('modeIcon');
     const modeLabel = document.getElementById('modeLabel');
     const statusSticker = document.getElementById('statusSticker');
@@ -521,6 +520,7 @@
     const specList = document.getElementById('specList');
 
     if (isSecret) {
+      portraitImg.src = SECRET_IMG;
       modeIcon.innerText = '😇';
       modeLabel.innerText = '천사 연기로 돌아가기';
       statusSticker.innerText = '🦊 생계형 사기꾼 모드';
@@ -536,6 +536,7 @@
         <li><strong>치명적 약점</strong> 예상 밖의 진심을 받거나 거짓말을 간파당하면 멘탈이 붕괴됨</li>
       `;
     } else {
+      portraitImg.src = NORMAL_IMG;
       modeIcon.innerText = '🦊';
       modeLabel.innerText = '속마음 엿보기 (반전 ON)';
       statusSticker.innerText = '😇 순수 강아지 모드';
