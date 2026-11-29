@@ -110,6 +110,37 @@
     color: var(--primary-dark);
   }
 
+  /* 헤더 우측 버튼 그룹 */
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* 캐릭터 봇 다운로드 버튼 */
+  .download-btn {
+    background: var(--badge-bg);
+    color: var(--primary-dark);
+    border: 1.5px solid var(--primary);
+    border-radius: 99px;
+    padding: 8px 16px;
+    font-family: 'Jua', sans-serif;
+    font-size: 0.9rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s, color 0.2s, box-shadow 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .download-btn:hover {
+    background: var(--primary);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 107, 157, 0.3);
+  }
+
   /* 겉연기 <-> 속마음 전환 스위치 */
   .mode-toggle-btn {
     background: linear-gradient(90deg, #ff75a0, #ff4d88);
@@ -369,16 +400,22 @@
 <div class="floating-hearts" id="heartsContainer"></div>
 
 <div class="container">
-  <!-- 상단 타이틀 & 겉/속 반전 토글 -->
+  <!-- 상단 타이틀 & 다운로드 / 겉·속 반전 토글 -->
   <header class="game-header">
     <div class="game-title">
       <span class="tag">ROMANCE SIM ♥</span>
       <h1>블랑 드 플뢰르의 천사 알바생</h1>
     </div>
-    <button class="mode-toggle-btn" id="modeBtn" onclick="toggleMode()">
-      <span id="modeIcon">🦊</span>
-      <span id="modeLabel">속마음 엿보기 (반전 ON)</span>
-    </button>
+    <div class="header-actions">
+      <a class="download-btn" id="downloadBtn" href="#" onclick="handleDownload(event)">
+        <span>💾</span>
+        <span>봇 다운로드</span>
+      </a>
+      <button class="mode-toggle-btn" id="modeBtn" onclick="toggleMode()">
+        <span id="modeIcon">🦊</span>
+        <span id="modeLabel">속마음 엿보기 (반전 ON)</span>
+      </button>
+    </div>
   </header>
 
   <!-- 메인 프로필 카드 -->
@@ -473,6 +510,19 @@
 </div>
 
 <script>
+  // ★ 여기에 서도윤 봇 파일(.charx / .png / 드라이브 링크 등) 주소를 넣어주세요!
+  const BOT_DOWNLOAD_URL = 'https://drive.proton.me/urls/DDY570BRF4#h6G9vcjeLZ5J';
+
+  function handleDownload(e) {
+    if (!BOT_DOWNLOAD_URL) {
+      e.preventDefault();
+      alert('다운로드 링크가 아직 연결되지 않았어요! 코드 상단의 BOT_DOWNLOAD_URL에 봇 파일 주소를 넣어주세요.');
+      return;
+    }
+    e.currentTarget.href = BOT_DOWNLOAD_URL;
+    e.currentTarget.setAttribute('download', 'seo_doyun_bot');
+  }
+
   // 배경 떠다니는 하트 생성
   const heartsContainer = document.getElementById('heartsContainer');
   const heartIcons = ['♥', '♡', '🌸', '💕'];
