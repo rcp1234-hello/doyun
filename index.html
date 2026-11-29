@@ -293,12 +293,6 @@
     line-height: 1.75;
     padding-top: 4px;
   }
-  .dialogue-sub {
-    margin-top: 8px;
-    font-size: 0.85rem;
-    color: var(--text-sub);
-    font-style: italic;
-  }
 
   /* 공략 추천 페르소나 선택지 영역 */
   .section-card {
@@ -513,7 +507,6 @@
     const statusSticker = document.getElementById('statusSticker');
     const speakerTag = document.getElementById('speakerTag');
     const dialogueText = document.getElementById('dialogueText');
-    const dialogueSub = document.getElementById('dialogueSub');
     const specList = document.getElementById('specList');
 
     if (isSecret) {
@@ -537,7 +530,7 @@
       statusSticker.innerText = '😇 순수 강아지 모드';
       speakerTag.innerText = '💐 서도윤 (겉표정)';
       dialogueText.innerText =
-        '"이 꽃, 꽃말이 뭔지 아세요? '당신만을 바라보는 순수한 마음'이래요. ……아, 방금 건 그냥 꽃말을 말씀드린 거지, 절대 다른 뜻은 아니에요! 앗, 얼굴이 빨개졌나요……?"';
+        `"이 꽃, 꽃말이 뭔지 아세요? '당신만을 바라보는 순수한 마음'이래요. ……아, 방금 건 그냥 꽃말을 말씀드린 거지, 절대 다른 뜻은 아니에요! 앗, 얼굴이 빨개졌나요……?"`;
       specList.innerHTML = `
         <li><strong>소속</strong> 청담동 하이엔드 플라워 부티크 <블랑 드 플뢰르></li>
         <li><strong>위장 신분</strong> 휴학 중인 미대 조소과 2학년 (작업실 월세 벌이 중)</li>
