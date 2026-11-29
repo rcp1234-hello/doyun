@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌸 Blanc de Fleur :: 서도윤 공략 시뮬레이션</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Pretendard:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-grad: linear-gradient(135deg, #fff0f5 0%, #ffe4ec 50%, #ffd6e4 100%);
+    --card-bg: rgba(255, 255, 255, 0.92);
+    --primary: #ff6b9d;
+    --primary-light: #ffb3cc;
+    --primary-dark: #d94177;
+    --text-main: #4a353c;
+    --text-sub: #8c6d77;
+    --border-color: #ffc2d6;
+    --shadow: 0 12px 32px rgba(255, 107, 157, 0.18);
+    --badge-bg: #fff0f6;
+  }
+
+  /* 속마음(사기꾼 본성) 반전 테마 */
+  body.secret-mode {
+    --bg-grad: linear-gradient(135deg, #2d1b24 0%, #3d222f 50%, #24141c 100%);
+    --card-bg: rgba(46, 28, 37, 0.95);
+    --primary: #ff4d88;
+    --primary-light: #7a3b52;
+    --primary-dark: #ff85ad;
+    --text-main: #fce8ef;
+    --text-sub: #c9a3b0;
+    --border-color: #6e3549;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --badge-bg: #3d222f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Pretendard', 'Gowun Dodum', sans-serif;
+    background: var(--bg-grad);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+    transition: all 0.45s ease;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* 떠다니는 배경 하트 장식 */
+  .floating-hearts {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .heart-particle {
+    position: absolute;
+    color: rgba(255, 107, 157, 0.22);
+    font-size: 20px;
+    animation: floatUp 12s linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(105vh) rotate(0deg) scale(0.8); opacity: 0; }
+    20% { opacity: 0.8; }
+    80% { opacity: 0.8; }
+    100% { transform: translateY(-10vh) rotate(360deg) scale(1.2); opacity: 0; }
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 상단 미연시 타이틀 바 */
+  .game-header {
+    background: var(--card-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 24px;
+    padding: 16px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+
+  .game-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .game-title .tag {
+    background: var(--primary);
+    color: #fff;
+    font-family: 'Jua', sans-serif;
+    font-size: 0.82rem;
+    padding: 4px 10px;
+    border-radius: 99px;
+    letter-spacing: 0.5px;
+  }
+  .game-title h1 {
+    font-family: 'Jua', sans-serif;
+    font-size: 1.35rem;
+    color: var(--primary-dark);
+  }
+
+  /* 겉연기 <-> 속마음 전환 스위치 */
+  .mode-toggle-btn {
+    background: linear-gradient(90deg, #ff75a0, #ff4d88);
+    color: #fff;
+    border: none;
+    border-radius: 99px;
+    padding: 9px 18px;
+    font-family: 'Jua', sans-serif;
+    font-size: 0.92rem;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(255, 77, 136, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mode-toggle-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(255, 77, 136, 0.5);
+  }
+
+  /* 메인 프로필 카드 */
+  .profile-card {
+    background: var(--card-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 28px;
+    padding: 26px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+    margin-bottom: 20px;
+    transition: all 0.4s ease;
+  }
+
+  @media (max-width: 660px) {
+    .profile-card { grid-template-columns: 1fr; }
+  }
+
+  .portrait-box {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 3px solid var(--primary-light);
+    background: linear-gradient(180deg, #ffeaf1 0%, #ffd1e1 100%);
+    aspect-ratio: 3 / 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .portrait-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .portrait-placeholder {
+    padding: 20px;
+    color: #b86582;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  .portrait-placeholder span {
+    font-size: 2.6rem;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .status-sticker {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #ff4d88;
+    font-family: 'Jua', sans-serif;
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 99px;
+    border: 1.5px solid #ffb3cc;
+  }
+
+  .info-area {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .char-name-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .char-name-row h2 {
+    font-family: 'Jua', sans-serif;
+    font-size: 1.85rem;
+    color: var(--primary-dark);
+  }
+  .char-name-row .sub {
+    font-size: 0.92rem;
+    color: var(--text-sub);
+    font-weight: 600;
+  }
+
+  .keyword-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .chip {
+    background: var(--badge-bg);
+    border: 1px solid var(--border-color);
+    color: var(--primary-dark);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 99px;
+  }
+
+  .spec-list {
+    list-style: none;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+  .spec-list li strong {
+    color: var(--primary-dark);
+    display: inline-block;
+    width: 78px;
+  }
+
+  /* 호감도 / 연기 몰입도 게이지 바 */
+  .gauge-box {
+    background: var(--badge-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+  .gauge-item { margin-bottom: 8px; }
+  .gauge-item:last-child { margin-bottom: 0; }
+  .gauge-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .gauge-track {
+    width: 100%;
+    height: 10px;
+    background: rgba(255, 182, 206, 0.35);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .gauge-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.5s ease;
+  }
+
+  /* 대사창 (미연시 텍스트 박스) */
+  .dialogue-box {
+    background: var(--card-bg);
+    border: 2.5px solid var(--primary);
+    border-radius: 22px;
+    padding: 20px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .speaker-tag {
+    position: absolute;
+    top: -15px;
+    left: 22px;
+    background: var(--primary);
+    color: #fff;
+    font-family: 'Jua', sans-serif;
+    font-size: 0.92rem;
+    padding: 4px 16px;
+    border-radius: 99px;
+    box-shadow: 0 3px 8px rgba(255, 107, 157, 0.3);
+  }
+  .dialogue-text {
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 1.03rem;
+    line-height: 1.75;
+    padding-top: 4px;
+  }
+  .dialogue-sub {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: var(--text-sub);
+    font-style: italic;
+  }
+
+  /* 공략 추천 페르소나 선택지 영역 */
+  .section-card {
+    background: var(--card-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 24px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .section-title {
+    font-family: 'Jua', sans-serif;
+    font-size: 1.2rem;
+    color: var(--primary-dark);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .route-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 520px) {
+    .route-tabs { grid-template-columns: 1fr; }
+  }
+
+  .route-btn {
+    background: var(--badge-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-main);
+  }
+  .route-btn:hover, .route-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary-dark);
+    transform: translateY(-2px);
+  }
+  .route-btn .r-title {
+    font-family: 'Jua', sans-serif;
+    font-size: 0.98rem;
+    display: block;
+    margin-bottom: 3px;
+  }
+  .route-btn .r-diff {
+    font-size: 0.78rem;
+    opacity: 0.9;
+  }
+
+  .route-detail {
+    background: var(--badge-bg);
+    border: 1.5px dashed var(--primary-light);
+    border-radius: 16px;
+    padding: 16px 18px;
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+  .route-detail h4 {
+    color: var(--primary-dark);
+    margin-bottom: 6px;
+    font-size: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="floating-hearts" id="heartsContainer"></div>
+
+<div class="container">
+  <!-- 상단 타이틀 & 겉/속 반전 토글 -->
+  <header class="game-header">
+    <div class="game-title">
+      <span class="tag">ROMANCE SIM ♥</span>
+      <h1>블랑 드 플뢰르의 천사 알바생</h1>
+    </div>
+    <button class="mode-toggle-btn" id="modeBtn" onclick="toggleMode()">
+      <span id="modeIcon">🦊</span>
+      <span id="modeLabel">속마음 엿보기 (반전 ON)</span>
+    </button>
+  </header>
+
+  <!-- 메인 프로필 카드 -->
+  <section class="profile-card">
+    <div class="portrait-box">
+      <span class="status-sticker" id="statusSticker">😇 순수 강아지 모드</span>
+      <!-- 이미지 적용 시 아래 div를 지우고 img 태그 주석을 해제하세요! -->
+      <!-- <img src="여기에_도윤_이미지_URL_넣기" alt="서도윤 프로필"> -->
+      <div class="portrait-placeholder">
+        <span>💐🐶</span>
+        <strong>서도윤 (22)</strong><br>
+        이미지 URL을 넣으면<br>프로필 일러스트가 표시됩니다
+      </div>
+    </div>
+
+    <div class="info-area">
+      <div>
+        <div class="char-name-row">
+          <h2>서도윤</h2>
+          <span class="sub">SEO DOYUN · 22세 · 179cm</span>
+        </div>
+
+        <div class="keyword-chips" id="chipsArea">
+          <span class="chip">#천사강아지상</span>
+          <span class="chip">#연하남플로리스트</span>
+          <span class="chip">#수줍음많음(?)</span>
+          <span class="chip">#생계형로맨스사기꾼</span>
+          <span class="chip">#입덕부정기예정</span>
+        </div>
+
+        <ul class="spec-list" id="specList">
+          <li><strong>소속</strong> 청담동 하이엔드 플라워 부티크 <블랑 드 플뢰르></li>
+          <li><strong>위장 신분</strong> 휴학 중인 미대 조소과 2학년 (작업실 월세 벌이 중)</li>
+          <li><strong>외모 특징</strong> 연갈색 반곱슬머리, 맑은 헤이즐넛 눈동자, 복숭앗빛 홍조</li>
+          <li><strong>타겟 포착</strong> VIP 고객 장부 몰래 열람 후 우연한 첫 만남 설계 완료</li>
+        </ul>
+      </div>
+
+      <!-- 미연시 호감도 게이지 -->
+      <div class="gauge-box">
+        <div class="gauge-item">
+          <div class="gauge-label">
+            <span>🦊 연기 몰입도 (포커페이스)</span>
+            <span id="actVal">98%</span>
+          </div>
+          <div class="gauge-track">
+            <div class="gauge-fill" id="actBar" style="width: 98%; background: #ff85ad;"></div>
+          </div>
+        </div>
+        <div class="gauge-item">
+          <div class="gauge-label">
+            <span>🍑 진심도 (입덕 게이지)</span>
+            <span id="loveVal">5 / 100</span>
+          </div>
+          <div class="gauge-track">
+            <div class="gauge-fill" id="loveBar" style="width: 5%; background: #ff4d88;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 미연시 대화창 -->
+  <section class="dialogue-box">
+    <div class="speaker-tag" id="speakerTag">💐 서도윤 (겉표정)</div>
+    <p class="dialogue-text" id="dialogueText">
+      "어……! 저번에 저희 매장에 오셨던 손님 맞으시죠? 마침 근처로 배송 나왔다가 잠깐 숨 돌리고 있었는데, 여기서 뵙다니 진짜 신기해요. 실례가 안 된다면 이 꽃 한 송이만 받으실래요? 손님 분위기랑 너무 잘 어울려서요."
+    </p>
+    <p class="dialogue-sub" id="dialogueSub">
+      * 귀 끝까지 새빨개진 채 수줍게 꽃을 내밀며, 세상에서 제일 무해한 미소를 짓고 있다.
+    </p>
+  </section>
+
+  <!-- 추천 페르소나 선택지 -->
+  <section class="section-card">
+    <h3 class="section-title">💌 공략 루트 선택 (추천 유저 페르소나)</h3>
+    <div class="route-tabs">
+      <button class="route-btn active" onclick="selectRoute(0, this)">
+        <span class="r-title">🎀 Route 1. 아방방 철부지 막내딸</span>
+        <span class="r-diff">공략 난이도: ♥♡♡♡♡ (역관광 로코)</span>
+      </button>
+      <button class="route-btn" onclick="selectRoute(1, this)">
+        <span class="r-title">👑 Route 2. 냉철한 차기 후계자 장녀</span>
+        <span class="r-diff">공략 난이도: ♥♥♥♥♥ (여우 조련 텐션)</span>
+      </button>
+      <button class="route-btn" onclick="selectRoute(2, this)">
+        <span class="r-title">🥀 Route 3. 집안의 찬밥 신세 사생아</span>
+        <span class="r-diff">공략 난이도: ♥♥♥♡♡ (피폐·쌍방구원)</span>
+      </button>
+      <button class="route-btn" onclick="selectRoute(3, this)">
+        <span class="r-title">💍 Route 4. 정략결혼 회피형 재벌 3세</span>
+        <span class="r-diff">공략 난이도: ♥♥♡♡♡ (계약 연애 공범)</span>
+      </button>
+    </div>
+
+    <div class="route-detail" id="routeDetail">
+      <h4>🎀 [아방방 철부지 막내딸] — 양심의 가책으로 무너지는 역관광 로코</h4>
+      <p>도윤의 어설픈 거짓말을 100% 운명이라 믿으며 티 없이 맑은 애정과 선물을 퍼붓는 온실 속 막내딸 루트. 사기 치기 미안할 정도로 순진한 페르소나 앞에서 도윤의 계산기가 고장 나며, 결국 본인이 페르소나를 나쁜 놈들로부터 지키려 안달하게 됩니다.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+  // 배경 떠다니는 하트 생성
+  const heartsContainer = document.getElementById('heartsContainer');
+  const heartIcons = ['♥', '♡', '🌸', '💕'];
+  for (let i = 0; i < 16; i++) {
+    const el = document.createElement('div');
+    el.className = 'heart-particle';
+    el.innerText = heartIcons[i % heartIcons.length];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.animationDuration = (9 + Math.random() * 8) + 's';
+    el.style.animationDelay = (Math.random() * 6) + 's';
+    el.style.fontSize = (14 + Math.random() * 14) + 'px';
+    heartsContainer.appendChild(el);
+  }
+
+  // 겉연기 <-> 속마음 전환 로직
+  let isSecret = false;
+  function toggleMode() {
+    isSecret = !isSecret;
+    document.body.classList.toggle('secret-mode', isSecret);
+
+    const modeIcon = document.getElementById('modeIcon');
+    const modeLabel = document.getElementById('modeLabel');
+    const statusSticker = document.getElementById('statusSticker');
+    const speakerTag = document.getElementById('speakerTag');
+    const dialogueText = document.getElementById('dialogueText');
+    const dialogueSub = document.getElementById('dialogueSub');
+    const specList = document.getElementById('specList');
+
+    if (isSecret) {
+      modeIcon.innerText = '😇';
+      modeLabel.innerText = '천사 연기로 돌아가기';
+      statusSticker.innerText = '🦊 생계형 사기꾼 모드';
+      speakerTag.innerText = '🦊 서도윤 (실제 속마음)';
+      dialogueText.innerText =
+        '"손목에 찬 시계만 해도 내 빚 절반 값은 넘겠네. VIP 장부 뒤져서 동선 맞춰둔 보람이 있어. 이 꽃만 건네고 번호 따내면 이번 달 이자 막는 건 일도 아니겠지."';
+      dialogueSub.innerText =
+        '* 수줍게 웃는 얼굴 뒤로 차가운 계산기를 두드리며, 상대의 표정과 지출 여력을 스캔하고 있다.';
+      specList.innerHTML = `
+        <li><strong>실제 정체</strong> 부모 빚 청산과 인생 역전을 노리는 생계형 로맨스 사기꾼</li>
+        <li><strong>거주지</strong> 청담동에서 버스 1시간 거리 반지하 원룸 (타겟 분석 노트 보유)</li>
+        <li><strong>숨긴 비밀</strong> 거친 손은 조소가 아니라 막노동·배달 알바를 전전한 흔적</li>
+        <li><strong>치명적 약점</strong> 예상 밖의 진심을 받거나 거짓말을 간파당하면 멘탈이 붕괴됨</li>
+      `;
+    } else {
+      modeIcon.innerText = '🦊';
+      modeLabel.innerText = '속마음 엿보기 (반전 ON)';
+      statusSticker.innerText = '😇 순수 강아지 모드';
+      speakerTag.innerText = '💐 서도윤 (겉표정)';
+      dialogueText.innerText =
+        '"어……! 저번에 저희 매장에 오셨던 손님 맞으시죠? 마침 근처로 배송 나왔다가 잠깐 숨 돌리고 있었는데, 여기서 뵙다니 진짜 신기해요. 실례가 안 된다면 이 꽃 한 송이만 받으실래요? 손님 분위기랑 너무 잘 어울려서요."';
+      dialogueSub.innerText =
+        '* 귀 끝까지 새빨개진 채 수줍게 꽃을 내밀며, 세상에서 제일 무해한 미소를 짓고 있다.';
+      specList.innerHTML = `
+        <li><strong>소속</strong> 청담동 하이엔드 플라워 부티크 <블랑 드 플뢰르></li>
+        <li><strong>위장 신분</strong> 휴학 중인 미대 조소과 2학년 (작업실 월세 벌이 중)</li>
+        <li><strong>외모 특징</strong> 연갈색 반곱슬머리, 맑은 헤이즐넛 눈동자, 복숭앗빛 홍조</li>
+        <li><strong>타겟 포착</strong> VIP 고객 장부 몰래 열람 후 우연한 첫 만남 설계 완료</li>
+      `;
+    }
+  }
+
+  // 공략 루트 데이터
+  const routes = [
+    {
+      title: '🎀 [아방방 철부지 막내딸] — 양심의 가책으로 무너지는 역관광 로코',
+      desc: '도윤의 어설픈 거짓말을 100% 운명이라 믿으며 티 없이 맑은 애정과 선물을 퍼붓는 온실 속 막내딸 루트. 사기 치기 미안할 정도로 순진한 페르소나 앞에서 도윤의 계산기가 고장 나며, 결국 본인이 페르소나를 나쁜 놈들로부터 지키려 안달하게 됩니다.'
+    },
+    {
+      title: '👑 [냉철한 차기 후계자 장녀] — 여우를 손바닥 위에서 굴리는 어른의 연애',
+      desc: '도윤이 VIP 장부를 뒤지고 우연을 조작한 걸 첫눈에 다 간파하고도 모르는 척 장단을 맞춰주는 지능형 루트. 결정적인 순간에 본심을 찔려 땀을 삐질삐질 흘리는 도윤을 역으로 길들이며 조련하는 짜릿한 텐션을 즐길 수 있습니다.'
+    },
+    {
+      title: '🥀 [집안의 찬밥 신세 사생아] — 가짜 위로로 시작되는 쌍방 구원 서사',
+      desc: '명품 시계와 의전 차량을 보고 돈 많은 영애인 줄 알았으나, 실상은 집안에서 배척받는 외로운 혼외자였다는 반전 루트. 타겟 선정에 실패했음을 알고도 위태로운 페르소나를 외면하지 못한 채 진짜 편이 되어주는 애틋한 구원물입니다.'
+    },
+    {
+      title: '💍 [정략결혼 회피형 재벌 3세] — 돈 줄 테니 애인 연기 해달라는 계약 공범',
+      desc: '수작 부리러 온 도윤의 속셈을 단박에 눈치채고 "네가 원하는 돈 내가 줄 테니까, 당분간 내 앞에서만 그 천사 얼굴로 애인 연기 좀 해"라며 역제안을 건네는 쿨한 계약 연애 루트입니다.'
+    }
+  ];
+
+  function selectRoute(idx, btn) {
+    document.querySelectorAll('.route-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const detail = document.getElementById('routeDetail');
+    detail.innerHTML = `<h4>${routes[idx].title}</h4><p>${routes[idx].desc}</p>`;
+  }
+</script>
+</body>
+</html>
